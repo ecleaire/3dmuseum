@@ -1,0 +1,1 @@
+Three.js: MIT (LICENSE.txt). Meshoptimizer: MIT, copyright 2016-2022 Arseny Kapoulkine; export adapted for classic-script loading. Draco: Google, Apache 2.0. Basis Universal: Binomial LLC, Apache 2.0 (APACHE-2.0.txt).

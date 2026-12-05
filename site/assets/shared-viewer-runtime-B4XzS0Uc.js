@@ -1,0 +1,1 @@
+import{M as e}from"./model-viewer-D3uMLhfQ.js";e.modelCacheSize=0;e.dracoDecoderLocation=new URL("./decoders/draco/",document.baseURI).href;e.ktx2TranscoderLocation=new URL("./decoders/basis/",document.baseURI).href;e.meshoptDecoderLocation=new URL("./decoders/meshopt_decoder.js",document.baseURI).href;
