@@ -10,3 +10,36 @@ self.addEventListener('fetch', event => {
     {headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'}}
   )));
 });
+
+// Navigation handoffs live only in this worker, for one account-page navigation.
+const handoffs=new Map();
+const scope=self.registration.scope;
+const sourcePages=['','index.html','gallery.html','upload.html','edit.html'].map(page=>new URL(page,scope).pathname);
+self.addEventListener('install',event=>event.waitUntil(self.skipWaiting()));
+self.addEventListener('activate',event=>event.waitUntil(self.clients.claim()));
+self.addEventListener('message',event=>{
+  const source=event.source, m=event.data, port=event.ports[0];
+  if(source?.type!=='window' || !source.url || !m)return;
+  const url=new URL(source.url),account=new URL('account.html',scope);
+  if(url.origin!==account.origin)return;
+  if(m.type==='account-forget' && [...sourcePages,account.pathname].includes(url.pathname)){
+    for(const offer of handoffs.values())offer.finish();
+    return;
+  }
+  if(!port || !/^[a-f0-9-]{36}$/.test(m.key))return;
+  const now=Date.now();
+  if(m.type==='account-offer' && sourcePages.includes(url.pathname)){
+    if(typeof m.token!=='string' || !m.token || !Number.isFinite(m.expiresAt) || m.expiresAt<=now || !Number.isFinite(m.lastActivity) || now-m.lastActivity>=900000 || handoffs.has(m.key)){port.postMessage(false);return;}
+    event.waitUntil(new Promise(resolve=>{
+      const finish=()=>{clearTimeout(timer);handoffs.delete(m.key);resolve();};
+      const timer=setTimeout(finish,15000);
+      handoffs.set(m.key,{token:m.token,expiresAt:m.expiresAt,lastActivity:m.lastActivity,finish});
+      port.postMessage(true);
+    }));
+  }else if(m.type==='account-take' && url.pathname===account.pathname){
+    const offer=handoffs.get(m.key);
+    if(!offer){port.postMessage(null);return;}
+    offer.finish();
+    port.postMessage(offer.expiresAt>now && now-offer.lastActivity<900000?{token:offer.token,expiresAt:offer.expiresAt,lastActivity:offer.lastActivity}:null);
+  }else port.postMessage(false);
+});
