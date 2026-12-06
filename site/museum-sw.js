@@ -14,7 +14,7 @@ self.addEventListener('fetch', event => {
 // Navigation handoffs live only in this worker, for one account-page navigation.
 const handoffs=new Map();
 const scope=self.registration.scope;
-const sourcePages=['','index.html','gallery.html','upload.html','edit.html'].map(page=>new URL(page,scope).pathname);
+const sourcePages=['','index.html','gallery.html','upload.html','edit.html','account.html'].map(page=>new URL(page,scope).pathname);
 self.addEventListener('install',event=>event.waitUntil(self.skipWaiting()));
 self.addEventListener('activate',event=>event.waitUntil(self.clients.claim()));
 self.addEventListener('message',event=>{
@@ -26,20 +26,22 @@ self.addEventListener('message',event=>{
     for(const offer of handoffs.values())offer.finish();
     return;
   }
-  if(!port || !/^[a-f0-9-]{36}$/.test(m.key))return;
+  if(m.type==='museum-handoff-ready' && sourcePages.includes(url.pathname)){port?.postMessage('ready');return;}
+  if(!/^[a-f0-9-]{36}$/.test(m.key))return;
   const now=Date.now();
   if(m.type==='account-offer' && sourcePages.includes(url.pathname)){
-    if(typeof m.token!=='string' || !m.token || !Number.isFinite(m.expiresAt) || m.expiresAt<=now || !Number.isFinite(m.lastActivity) || now-m.lastActivity>=900000 || handoffs.has(m.key)){port.postMessage(false);return;}
+    if(typeof m.token!=='string' || !m.token || !Number.isFinite(m.expiresAt) || m.expiresAt<=now || !Number.isFinite(m.lastActivity) || now-m.lastActivity>=900000 || handoffs.has(m.key)){port?.postMessage(false);return;}
     event.waitUntil(new Promise(resolve=>{
       const finish=()=>{clearTimeout(timer);handoffs.delete(m.key);resolve();};
-      const timer=setTimeout(finish,15000);
-      handoffs.set(m.key,{token:m.token,expiresAt:m.expiresAt,lastActivity:m.lastActivity,finish});
-      port.postMessage(true);
+      const timer=setTimeout(finish,120000);
+      for(const previous of handoffs.values())if(previous.client===source.id)previous.finish();
+      handoffs.set(m.key,{client:source.id,destination:m.destination,token:m.token,expiresAt:m.expiresAt,lastActivity:m.lastActivity,finish});
+      port?.postMessage(true);
     }));
-  }else if(m.type==='account-take' && url.pathname===account.pathname){
+  }else if(m.type==='account-take' && port && sourcePages.includes(url.pathname) && !/\/(edit|upload)\.html$/.test(url.pathname)){
     const offer=handoffs.get(m.key);
-    if(!offer){port.postMessage(null);return;}
+    if(!offer || offer.destination && offer.destination!==url.pathname){port.postMessage(false);return;}
     offer.finish();
     port.postMessage(offer.expiresAt>now && now-offer.lastActivity<900000?{token:offer.token,expiresAt:offer.expiresAt,lastActivity:offer.lastActivity}:null);
-  }else port.postMessage(false);
+  }else port?.postMessage(false);
 });
