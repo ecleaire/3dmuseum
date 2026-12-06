@@ -38,7 +38,7 @@ self.addEventListener('message',event=>{
       handoffs.set(m.key,{client:source.id,destination:m.destination,token:m.token,expiresAt:m.expiresAt,lastActivity:m.lastActivity,finish});
       port?.postMessage(true);
     }));
-  }else if(m.type==='account-take' && port && sourcePages.includes(url.pathname) && !/\/(edit|upload)\.html$/.test(url.pathname)){
+  }else if(m.type==='account-take' && port && sourcePages.includes(url.pathname) && url.pathname!==new URL('edit.html',scope).pathname){
     const offer=handoffs.get(m.key);
     if(!offer || offer.destination && offer.destination!==url.pathname){port.postMessage(false);return;}
     offer.finish();
