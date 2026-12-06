@@ -15,6 +15,7 @@ self.addEventListener('fetch', event => {
 const handoffs=new Map();
 const scope=self.registration.scope;
 const sourcePages=['','index.html','gallery.html','upload.html','edit.html','account.html'].map(page=>new URL(page,scope).pathname);
+const passivePages=['help.html','privacy.html','terms.html','share.html'].map(page=>new URL(page,scope).pathname);
 self.addEventListener('install',event=>event.waitUntil(self.skipWaiting()));
 self.addEventListener('activate',event=>event.waitUntil(self.clients.claim()));
 self.addEventListener('message',event=>{
@@ -26,22 +27,31 @@ self.addEventListener('message',event=>{
     for(const offer of handoffs.values())offer.finish();
     return;
   }
-  if(m.type==='museum-handoff-ready' && sourcePages.includes(url.pathname)){port?.postMessage('ready');return;}
+  if(m.type==='museum-handoff-ready' && (sourcePages.includes(url.pathname) || passivePages.includes(url.pathname))){port?.postMessage(m.version===2?'ready-v2':'ready');return;}
   if(!/^[a-f0-9-]{36}$/.test(m.key))return;
   const now=Date.now();
+  if(m.type==='account-pass' && port && passivePages.includes(url.pathname)){
+    const offer=handoffs.get(m.key);
+    if(!offer || (offer.destination && offer.destination!==url.pathname) || offer.expiresAt<=now || now-offer.lastActivity>=900000){port.postMessage(false);return;}
+    offer.destination=null;
+    offer.lastActivity=Math.max(offer.lastActivity,Math.min(m.lastActivity || 0,now));
+    offer.extend();
+    port.postMessage(true);return;
+  }
   if(m.type==='account-offer' && sourcePages.includes(url.pathname)){
     if(typeof m.token!=='string' || !m.token || !Number.isFinite(m.expiresAt) || m.expiresAt<=now || !Number.isFinite(m.lastActivity) || now-m.lastActivity>=900000 || handoffs.has(m.key)){port?.postMessage(false);return;}
     event.waitUntil(new Promise(resolve=>{
       const finish=()=>{clearTimeout(timer);handoffs.delete(m.key);resolve();};
-      const timer=setTimeout(finish,120000);
+      let timer=setTimeout(finish,120000);
+      const extend=()=>{clearTimeout(timer);timer=setTimeout(finish,Math.min(900000,m.expiresAt-Date.now()));};
       for(const previous of handoffs.values())if(previous.client===source.id)previous.finish();
-      handoffs.set(m.key,{client:source.id,destination:m.destination,token:m.token,expiresAt:m.expiresAt,lastActivity:m.lastActivity,finish});
+      handoffs.set(m.key,{client:source.id,extend,driveAccess:m.driveAccess===true,destination:m.destination,token:m.token,expiresAt:m.expiresAt,lastActivity:m.lastActivity,finish});
       port?.postMessage(true);
     }));
-  }else if(m.type==='account-take' && port && sourcePages.includes(url.pathname) && url.pathname!==new URL('edit.html',scope).pathname){
+  }else if(m.type==='account-take' && port && sourcePages.includes(url.pathname)){
     const offer=handoffs.get(m.key);
     if(!offer || offer.destination && offer.destination!==url.pathname){port.postMessage(false);return;}
     offer.finish();
-    port.postMessage(offer.expiresAt>now && now-offer.lastActivity<900000?{token:offer.token,expiresAt:offer.expiresAt,lastActivity:offer.lastActivity}:null);
+    port.postMessage(offer.expiresAt>now && now-offer.lastActivity<900000?{token:offer.token,driveAccess:offer.driveAccess,expiresAt:offer.expiresAt,lastActivity:offer.lastActivity}:null);
   }else port?.postMessage(false);
 });
