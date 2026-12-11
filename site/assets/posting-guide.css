@@ -1,0 +1,32 @@
+.posting-guide {
+  margin-block: 0 var(--section-gap, 1rem);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card, 14px);
+  background: var(--panel);
+}
+.posting-guide summary {
+  min-height: 46px;
+  padding: 11px 16px;
+  border-radius: inherit;
+  cursor: pointer;
+  font-weight: 700;
+}
+.posting-guide summary::marker { color: var(--accent); }
+.posting-guide summary span { margin-inline-start: 4px; }
+.posting-guide summary small {
+  margin-inline-start: 8px;
+  color: var(--muted);
+  font-weight: 500;
+  white-space: nowrap;
+}
+.posting-guide-player { padding: 0 clamp(8px, 2vw, 16px) 16px; }
+.posting-guide video {
+  display: block;
+  width: min(100%, 900px);
+  height: auto;
+  max-height: 72svh;
+  object-fit: contain;
+  margin-inline: auto;
+  border-radius: var(--radius-field, 10px);
+  background: #090e19;
+}
