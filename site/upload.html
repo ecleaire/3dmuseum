@@ -35,7 +35,7 @@
 
 
     <link rel="stylesheet" href="./assets/posting-guide-controls.css">
-    <script type="module" src="./assets/posting-guide-controls.js"></script>
+    <script type="module" src="./assets/posting-guide-controls.js?v=2"></script>
   </head>
   <body data-workspace-mode="upload" class="app-page">
     
@@ -58,6 +58,16 @@
               <option value="960">高 960p</option>
               <option value="540">標準 540p</option>
               <option value="360">軽量 360p</option>
+            </select></label>
+            <label>再生速度 <select data-video-speed>
+              <option value="0.25">0.25倍</option>
+              <option value="0.5">0.5倍</option>
+              <option value="0.75">0.75倍</option>
+              <option value="1" selected>標準（1倍）</option>
+              <option value="1.25">1.25倍</option>
+              <option value="1.5">1.5倍</option>
+              <option value="1.75">1.75倍</option>
+              <option value="2">2倍</option>
             </select></label>
             <button type="button" data-video-fullscreen hidden>全画面</button>
             <button type="button" data-video-pip hidden>ピクチャインピクチャ</button>

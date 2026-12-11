@@ -3,6 +3,7 @@ const player = guide.querySelector('.posting-guide-player');
 const video = player.querySelector('video');
 const controls = player.querySelector('.posting-guide-controls');
 const quality = controls.querySelector('[data-video-quality]');
+const speed = controls.querySelector('[data-video-speed]');
 const fullscreen = controls.querySelector('[data-video-fullscreen]');
 const pip = controls.querySelector('[data-video-pip]');
 const status = player.querySelector('.posting-guide-status');
@@ -48,6 +49,18 @@ quality.addEventListener('change', () => {
   showStatus();
   video.preload = 'metadata';
   video.src = source;
+});
+
+speed.addEventListener('change', () => {
+  const rate = Number(speed.value);
+  if (pendingPlayback) pendingPlayback.rate = rate;
+  video.defaultPlaybackRate = rate;
+  video.playbackRate = rate;
+});
+
+video.addEventListener('ratechange', () => {
+  const rate = String(pendingPlayback?.rate ?? video.playbackRate);
+  if ([...speed.options].some(option => option.value === rate)) speed.value = rate;
 });
 
 function fullscreenActive() {
