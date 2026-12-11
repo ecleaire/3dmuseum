@@ -34,8 +34,8 @@
   <link rel="manifest" href="./museum.webmanifest"><link rel="apple-touch-icon" href="./museum-192.png">
 
 
-    <link rel="stylesheet" href="./assets/posting-guide.css">
-    <script type="module" src="./assets/posting-guide.js"></script>
+    <link rel="stylesheet" href="./assets/posting-guide-controls.css">
+    <script type="module" src="./assets/posting-guide-controls.js"></script>
   </head>
   <body data-workspace-mode="upload" class="app-page">
     
@@ -46,7 +46,23 @@
       <details class="posting-guide" id="blender-posting-guide">
         <summary><span>Blenderから投稿する動画 <small>1分49秒</small></span></summary>
         <div class="posting-guide-player">
-          <video controls playsinline preload="none" width="1440" height="960" aria-label="Blenderから3D MUSEUMに投稿する手順" src="./media/blender-posting-guide.mp4"></video>
+          <video controls playsinline preload="none" width="1440" height="960" aria-label="Blenderから3D MUSEUMに投稿する手順">
+            <source data-quality="960" src="./media/blender-posting-guide.mp4" type="video/mp4">
+            <source data-quality="540" src="./media/blender-posting-guide-540.mp4" type="video/mp4">
+            <source data-quality="360" src="./media/blender-posting-guide-360.mp4" type="video/mp4">
+          </video>
+          <div class="posting-guide-controls" role="group" aria-label="動画操作" hidden>
+            <button type="button" data-video-seek="-10">10秒戻る</button>
+            <button type="button" data-video-seek="10">10秒進む</button>
+            <label>画質 <select data-video-quality>
+              <option value="960">高 960p</option>
+              <option value="540">標準 540p</option>
+              <option value="360">軽量 360p</option>
+            </select></label>
+            <button type="button" data-video-fullscreen hidden>全画面</button>
+            <button type="button" data-video-pip hidden>ピクチャインピクチャ</button>
+          </div>
+          <p class="posting-guide-status" role="status" hidden></p>
         </div>
       </details>
       <section id="authoring-signin" class="workspace-card authoring-signin" aria-labelledby="authoring-signin-title"><h2 id="authoring-signin-title">承認済みアカウントでログイン</h2><button type="button" class="drive-button" data-request-login disabled>ログインして投稿</button> <button type="button" class="drive-button" id="choose-login-account" disabled>アカウントを選んでログイン</button></section>
