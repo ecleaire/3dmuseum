@@ -8,6 +8,10 @@
   "display": "standalone",
   "background_color": "#090e19",
   "theme_color": "#090e19",
+  "shortcuts": [
+    {"name":"作品を投稿","url":"./upload.html"},
+    {"name":"マイページ","url":"./account.html"}
+  ],
   "icons": [
     {
       "src": "./museum-192.png",
